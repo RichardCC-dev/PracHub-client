@@ -74,13 +74,17 @@ PracHub es una SPA con rutas como `/offers`, `/cv-builder`, `/admin`,
 ```json
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "dist",
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
 ```
 
-No se necesita acción extra; al desplegar, Vercel aplica el rewrite. (Se excluye
+`outputDirectory: "dist"` le indica a Vercel que el build de Vite genera los
+archivos estáticos en `dist/` (Vercel por defecto busca `public`). Sin esta
+clave, el build completa pero Vercel reporta *"No Output Directory named dist
+found"*. No se necesita acción extra; al desplegar, Vercel aplica el rewrite. (Se excluye
 `/api/` por si en el futuro se añade un proxy, aunque en producción las llamadas
 van directas al backend en Railway.)
 
@@ -99,12 +103,25 @@ van directas al backend en Railway.)
 ## 7. Solución de problemas
 
 ### Error de CORS
-El backend rechaza el origen. Pedir actualizar `CLIENT_URL` en Railway con el
-dominio exacto de Vercel (sin `/` final) y reiniciar el backend. No usar `*`
-porque el backend trabaja con `credentials: true`.
+El backend rechaza el origen. El backend debe permitir el dominio exacto de
+Vercel (sin `/` final) en su allowlist de CORS (p. ej. variable
+`CORS_ORIGIN` o `CLIENT_URL` en Railway). Verificar que el backend no tenga
+hardcodeado `http://localhost:5173` como único origen permitido. Reiniciar el
+backend tras cambiar la variable. No usar `*` porque el backend trabaja con
+`credentials: true`.
 
 ### 404 al recargar una ruta
 Confirmar que `vercel.json` está en la raíz del repo y redeployar.
+
+### "No Output Directory named dist found"
+El build de Vite completa pero Vercel no encuentra la salida porque por defecto
+busca `public/`. Confirmar que `vercel.json` incluye
+`"outputDirectory": "dist"` (ver sección 5).
+
+### Doble barra en la URL de la API (`//auth/...`)
+`VITE_API_URL` termina en `/` o le falta `/api`. El valor correcto termina en
+`/api` sin barra final, p. ej. `https://<backend>.up.railway.app/api`.
+Corregirlo en Vercel (Preview y Production) y redeployar.
 
 ### Las llamadas van a localhost
 `VITE_API_URL` quedó con el valor local. Corregirlo en Vercel (Preview y

@@ -96,5 +96,5 @@ Resumen rápido:
 1. Importar este repositorio en Vercel (raíz = este repo, sin subdirectorio).
 2. Framework: **Vite**. Install: `npm ci`. Build: `npm run build`. Output: `dist`.
 3. Variables: `VITE_API_URL` y `VITE_ADMIN_PORTAL_KEY` (Preview y Production).
-4. `vercel.json` ya incluye el rewrite SPA para que las recargas directas no
-   devuelvan 404.
+4. `vercel.json` ya incluye `outputDirectory: "dist"` y el rewrite SPA para que
+   las recargas directas no devuelvan 404.
