@@ -1,0 +1,51 @@
+name: PracHub Client CI
+
+# Este workflow se activa cuando `client/` se convierte en la raíz de su propio
+# repositorio (tras el split). Dentro del monorepo original queda inactivo porque
+# GitHub solo descubre workflows en `.github/workflows/` de la raíz del repo.
+#
+# Diseñado asumiendo que la raíz del repositorio ES la app del cliente (sin
+# subdirectorio `client/`).
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    name: Lint, Test & Build (Vitest + Vite)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.19.0'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build production
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL || 'http://localhost:4000/api' }}
+          VITE_ADMIN_PORTAL_KEY: ${{ secrets.VITE_ADMIN_PORTAL_KEY || 'ci-admin-portal-key' }}
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-dist
+          path: dist
+          retention-days: 7
